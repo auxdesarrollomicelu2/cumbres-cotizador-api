@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block title %}Cumbres · Cotizar estadía{% endblock %}
+
+{% block content %}
+  <form class="card" id="form" autocomplete="off">
+    <h2>Datos de la estadía</h2>
+
+    <div class="row">
+      <div>
+        <label for="check_in">Llegada</label>
+        <input type="date" id="check_in" required>
+      </div>
+      <div>
+        <label for="check_out">Salida</label>
+        <input type="date" id="check_out" required>
+      </div>
+    </div>
+
+    <div class="row">
+      <div>
+        <label for="adults">Adultos</label>
+        <input type="number" id="adults" min="1" max="8" value="2" required>
+      </div>
+      <div>
+        <label for="children">Niños</label>
+        <input type="number" id="children" min="0" max="8" value="0">
+      </div>
+    </div>
+
+    <div id="agesWrap" hidden>
+      <label>Edad de cada niño</label>
+      <div class="ages" id="ages"></div>
+    </div>
+
+    <label for="pet_count">Mascotas</label>
+    <input type="number" id="pet_count" min="0" max="3" value="0">
+
+    <label for="secret">Clave X-Secret</label>
+    <input type="password" id="secret" placeholder="SERVICE_SECRET">
+    <div class="hint">Se guarda solo en esta pestaña (sessionStorage). Nunca va en el código.</div>
+
+    <label class="demo">
+      <input type="checkbox" id="demo"> Modo demo (datos de ejemplo, sin llamar a LobbyPMS)
+    </label>
+
+    <button type="submit" id="go">Cotizar</button>
+  </form>
+
+  <section class="card" id="out" aria-live="polite">
+    <h2>Resultado</h2>
+    <p class="muted">Llena el formulario y pulsa «Cotizar».</p>
+  </section>
+{% endblock %}
+
+{% block scripts %}
+  <script type="module" src="{{ url_for('static', filename='js/main.js') }}"></script>
+{% endblock %}

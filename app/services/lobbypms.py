@@ -9,6 +9,43 @@ class LobbyError(Exception):
     """Error al consultar LobbyPMS. El mensaje nunca incluye el token."""
 
 
+def validate_availability_shape(rows: list) -> list:
+    """Revisa que `rows` tenga la forma que espera pricing.compute_quote.
+
+    Devuelve una lista de problemas en texto (vacía = forma correcta). No lanza
+    excepciones ni toca la red: sirve tanto para diagnóstico como para pruebas.
+    """
+    problems = []
+    if not rows:
+        return ["la lista de fechas viene vacía"]
+    for i, row in enumerate(rows):
+        where = f"fila {i}"
+        if not isinstance(row, dict):
+            problems.append(f"{where}: no es un objeto")
+            continue
+        if not row.get("date"):
+            problems.append(f"{where}: falta `date`")
+        categories = row.get("categories")
+        if not isinstance(categories, list) or not categories:
+            problems.append(f"{where} ({row.get('date')}): `categories` ausente o vacía")
+            continue
+        for cat in categories:
+            name = f"{where} categoría {cat.get('category_id') if isinstance(cat, dict) else '?'}"
+            if not isinstance(cat, dict):
+                problems.append(f"{where}: una categoría no es un objeto")
+                continue
+            if cat.get("category_id") is None:
+                problems.append(f"{name}: falta `category_id`")
+            if cat.get("available_rooms") is None:
+                problems.append(f"{name}: falta `available_rooms`")
+            has_prices = bool(cat.get("prices")) or any(
+                isinstance(p, dict) and p.get("prices") for p in cat.get("plans") or []
+            )
+            if not has_prices:
+                problems.append(f"{name}: sin `prices` ni `plans[].prices`")
+    return problems
+
+
 def fetch_availability(config: Any, start: date, end: date) -> list:
     token = config["LOBBY_TOKEN"]
     if not token:

@@ -14,7 +14,12 @@ cumbres-cotizador-api/
 │   ├── security.py        # clave X-Secret
 │   ├── routes/
 │   │   ├── cotizar.py     # POST /cotizar
-│   │   └── health.py      # GET /health y GET /ip
+│   │   ├── health.py      # GET /health y GET /ip
+│   │   └── ui.py          # GET /  (vista de prueba)
+│   ├── templates/         # base.html + index.html (solo estructura)
+│   ├── static/
+│   │   ├── css/styles.css # solo estilos
+│   │   └── js/            # api.js (red) · view.js (DOM) · format.js · demo.js · main.js (enlaza todo)
 │   └── services/
 │       ├── validation.py  # fechas, adultos, niños, edades, mascotas
 │       ├── lobbypms.py    # llamada a LobbyPMS (sin filtrar el token)
@@ -24,7 +29,7 @@ cumbres-cotizador-api/
 └── .env.example   .gitignore
 ```
 
-No hay `models/`, `static/` ni `templates/`, porque no usa base de datos ni pantallas. Si más adelante se agregan las reservas (`POST /bookings`), irían en `services/` y `routes/`.
+No hay `models/` porque no usa base de datos. La pantalla de `static/` y `templates/` es solo una vista de prueba. Si más adelante se agregan las reservas (`POST /bookings`), irían en `services/` y `routes/`.
 
 ## Variables de entorno
 
@@ -44,6 +49,13 @@ pip install -r requirements-dev.txt
 copy .env.example .env                              # y llenar LOBBY_TOKEN y SERVICE_SECRET
 pytest -q
 python run.py                                       # http://127.0.0.1:8000
+```
+
+Para probar el GET real a LobbyPMS y validar la solicitud y la forma de la respuesta (solo lectura, no imprime el token):
+
+```
+python scripts/smoke_lobbypms.py                                  # mañana, 2 noches, 2 adultos
+python scripts/smoke_lobbypms.py --start 2027-03-09 --nights 2 --adults 2 --raw
 ```
 
 Desde tu computador la llamada a LobbyPMS sale por `186.83.155.42` (la IP ya autorizada), así que sirve para probar el servicio completo antes de desplegar [por validar mientras la IP no cambie].

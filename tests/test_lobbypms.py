@@ -84,6 +84,33 @@ def test_respuesta_sin_lista(monkeypatch):
         lobbypms.fetch_availability(CFG, S, E)
 
 
+GOOD_ROW = {"date": "2027-03-05", "categories": [
+    {"category_id": 27822, "available_rooms": 1, "prices": [{"people": 2, "value": 400000}]}]}
+
+
+def test_forma_correcta_no_reporta_problemas():
+    assert lobbypms.validate_availability_shape([GOOD_ROW]) == []
+
+
+def test_forma_acepta_plans_de_n8n():
+    row = {"date": "2027-03-05", "categories": [
+        {"category_id": 1, "available_rooms": 0,
+         "plans": [{"name": "STANDARD_RATE", "prices": [{"people": 2, "value": 1}]}]}]}
+    assert lobbypms.validate_availability_shape([row]) == []
+
+
+@pytest.mark.parametrize("rows, texto", [
+    ([], "vacía"),
+    (["x"], "no es un objeto"),
+    ([{"categories": [{}]}], "falta `date`"),
+    ([{"date": "2027-03-05"}], "categories"),
+    ([{"date": "2027-03-05", "categories": [{"category_id": 1}]}], "available_rooms"),
+    ([{"date": "2027-03-05", "categories": [{"category_id": 1, "available_rooms": 1}]}], "prices"),
+])
+def test_forma_incorrecta_reporta_el_problema(rows, texto):
+    assert any(texto in p for p in lobbypms.validate_availability_shape(rows))
+
+
 def test_sin_token_configurado():
     with pytest.raises(lobbypms.LobbyError):
         lobbypms.fetch_availability({**CFG, "LOBBY_TOKEN": ""}, S, E)

@@ -14,10 +14,11 @@ def create_app(test_config: dict | None = None) -> Flask:
     # INFO como máximo: a nivel DEBUG las librerías HTTP podrían registrar la URL con el token.
     logging.basicConfig(level=logging.INFO)
 
-    from .routes import cotizar, health
+    from .routes import cotizar, health, ui
 
     app.register_blueprint(health.bp)
     app.register_blueprint(cotizar.bp)
+    app.register_blueprint(ui.bp)
 
     @app.errorhandler(404)
     def not_found(_):
