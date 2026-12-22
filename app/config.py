@@ -4,9 +4,16 @@ import os
 from dotenv import load_dotenv
 
 
+def _env_bool(name: str, default: bool = False) -> bool:
+    return os.environ.get(name, str(default)).strip().lower() in ("1", "true", "yes", "si", "sí", "on")
+
+
 def load_config() -> dict:
     load_dotenv()
     return {
+        # Interruptor de las operaciones que ESCRIBEN en LobbyPMS (crear y cancelar reservas).
+        # Apagado por defecto: sin esto en "true" ninguna escritura sale del servicio.
+        "BOOKINGS_ENABLED": _env_bool("BOOKINGS_ENABLED", False),
         # Token de API de la cuenta de LobbyPMS. Solo vive en el servidor; nunca se registra ni se devuelve.
         "LOBBY_TOKEN": os.environ.get("LOBBY_TOKEN", ""),
         # Clave que GHL envía en la cabecera X-Secret. Sin ella el servicio responde 401.

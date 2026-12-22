@@ -17,6 +17,7 @@ def fail(error: str, message: str):
         "message": message,
         "available_cabins": [],
         "unavailable_cabins": [],
+        "unavailable_details": [],
     })
 
 

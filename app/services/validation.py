@@ -1,5 +1,6 @@
 """Validación de la solicitud de cotización (misma lógica que NORMALIZE/VALIDATE de n8n)."""
 import json
+import re
 from dataclasses import dataclass
 from datetime import date, datetime
 from typing import Any, Optional
@@ -37,16 +38,29 @@ def _to_date(value: Any) -> Optional[date]:
         return None
 
 
+_AGE_SEPARATORS = re.compile(r"[,;\s]+")
+
+
 def _to_ages(value: Any) -> Optional[list]:
-    """Lista de edades o texto JSON. None si no es válida."""
+    """Edades como lista, texto JSON (`[6,3]`), texto simple (`6,3` o `6`) o un solo número.
+
+    El agente de GHL rellena el campo como texto libre, así que se aceptan estas formas.
+    None si no es válida (letras, decimales, corchetes mal cerrados, fuera de 0 a 17).
+    """
     if value is None or (isinstance(value, str) and not value.strip()):
         return []
     parsed = value
     if isinstance(value, str):
+        text = value.strip()
         try:
-            parsed = json.loads(value)
+            parsed = json.loads(text)
         except ValueError:
-            return None
+            # Texto simple sin corchetes: "6,3", "6; 3", "6 3". Con corchetes mal cerrados, se rechaza.
+            if "[" in text or "]" in text:
+                return None
+            parsed = [part for part in _AGE_SEPARATORS.split(text) if part]
+    if isinstance(parsed, (int, float)) and not isinstance(parsed, bool):
+        parsed = [parsed]  # "6" o 6 suelto = un solo niño
     if not isinstance(parsed, list):
         return None
     ages = []

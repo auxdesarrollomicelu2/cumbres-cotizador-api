@@ -94,5 +94,9 @@ button:disabled { opacity: .6; cursor: wait; }
 .muted { color: var(--muted); font-size: 13px; }
 .tag { display: inline-block; background: #eee9dc; border-radius: 99px; padding: 3px 10px; font-size: 12px; margin: 0 6px 6px 0; }
 
+.reasons { margin: 4px 0 0; padding-left: 18px; font-size: 13px; color: var(--muted); }
+.reasons li { margin-bottom: 4px; }
+.reasons b { color: var(--ink); }
+
 details { margin-top: 16px; font-size: 12px; }
 pre { background: #1f2a24; color: #d6e8dc; padding: 12px; border-radius: 8px; overflow: auto; max-height: 260px; }

@@ -14,10 +14,15 @@ def create_app(test_config: dict | None = None) -> Flask:
     # INFO como máximo: a nivel DEBUG las librerías HTTP podrían registrar la URL con el token.
     logging.basicConfig(level=logging.INFO)
 
-    from .routes import cotizar, health, ui
+    from .routes import cotizar, health, reservas, ui
+    from .services.idempotency import IdempotencyGuard
+
+    # Una por aplicación (no global): cada app de pruebas empieza limpia.
+    app.extensions["booking_guard"] = IdempotencyGuard()
 
     app.register_blueprint(health.bp)
     app.register_blueprint(cotizar.bp)
+    app.register_blueprint(reservas.bp)
     app.register_blueprint(ui.bp)
 
     @app.errorhandler(404)
