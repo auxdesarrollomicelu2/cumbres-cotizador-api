@@ -149,7 +149,7 @@ def compute_quote(rows: list, stay) -> dict:
                 nights_by_reason["NO_RATE"].append(night.isoformat())
         cap_ok = capacity_ok(cabin["kind"], stay.adults, stay.children)
 
-        if cabin["kind"] == "blue" and has_advisor_night:
+        if cabin["kind"] == "blue" and has_advisor_night and rooms_ok:
             advisor.append(cabin["name"])
             continue
         if rooms_ok and price_ok and cap_ok:
